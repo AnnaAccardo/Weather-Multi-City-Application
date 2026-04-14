@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Multi-City</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 40px;
+            background: #f5f5f5;
+        }
+
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 10px auto;
+            width: 320px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .error {
+            color: red;
+        }
+
+        .warning {
+            color: #b36b00;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🌦️ Weather Multi-City</h1>
+
+<p class="warning">
+⚠️ Use ONLY English names.<br>
+Examples: Rome, Milan, Florence, Naples, Italy
+</p>
+
+<input type="text" id="city" placeholder="Rome,Milan,Florence">
+<br>
+
+<input type="text" id="country" placeholder="Italy (optional)">
+<br>
+
+<button onclick="getWeather()">Search</button>
+
+<div id="result"></div>
+
+<script>
+async function getWeather() {
+    const city = document.getElementById("city").value;
+    const country = document.getElementById("country").value;
+
+    if (!city) return;
+
+    let url = `/api/weather?city=${encodeURIComponent(city)}`;
+
+    if (country) {
+        url += `&country=${encodeURIComponent(country)}`;
+    }
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const container = document.getElementById("result");
+    container.innerHTML = "";
+
+    // warning globale API
+    if (data.warning) {
+        const warn = document.createElement("p");
+        warn.className = "warning";
+        warn.innerText = data.warning;
+        container.appendChild(warn);
+    }
+
+    if (data.error) {
+        container.innerHTML += `<p class="error">${data.error}</p>`;
+        return;
+    }
+
+    data.results.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "card";
+
+        if (item.error) {
+            div.innerHTML = `<p class="error">❌ ${item.city}: ${item.error}</p>`;
+        } else {
+            div.innerHTML = `
+                <h3>${item.city}, ${item.country}</h3>
+                <p>🌡️ ${item.temperature}°C</p>
+                <p>💨 ${item.windspeed} km/h</p>
+                <p>📊 Code: ${item.weathercode}</p>
+            `;
+        }
+
+        container.appendChild(div);
+    });
+}
+</script>
+
+</body>
+</html>
